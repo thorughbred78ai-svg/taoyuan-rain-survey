@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桃園市豪雨災害調查團平台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC",Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#075985;color:white;padding:14px 5%;display:flex;
+justify-content:space-between;align-items:center;gap:16px 20px;flex-wrap:wrap;row-gap:10px}
+.header-left{display:flex;align-items:center;gap:14px}
+.header-left img{height:52px;width:auto;background:#fff;border-radius:8px;padding:4px}
+header h1{margin:0;font-size:22px}
+header small{opacity:.9;display:block;margin-top:2px}
+.header-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.header-actions .btn{margin:0;padding:8px 12px;font-size:13px}
+.header-right{display:flex;align-items:center;gap:12px}
+.header-right img{height:52px;width:auto;background:#fff;border-radius:8px;padding:4px}
+.header-meta{text-align:right;font-size:12px;opacity:.9}
+nav{background:#fff;display:flex;overflow:auto;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:10}
+nav button{border:0;background:white;padding:14px 20px;cursor:pointer;
+font-size:15px;white-space:nowrap}
+nav button.active{color:#075985;border-bottom:3px solid #075985;font-weight:bold}
+main{max-width:1200px;margin:auto;padding:22px}
+.tab{display:none}.tab.active{display:block}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px;
+box-shadow:0 2px 8px #0000000d}
+h2{margin-top:0;color:#075985}
+h3{color:#334155}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+label{font-weight:bold;font-size:14px}
+input,select,textarea{width:100%;padding:10px;margin-top:6px;border:1px solid #cbd5e1;
+border-radius:7px;font-size:15px;font-family:inherit}
+textarea{min-height:90px;resize:vertical}
+.full{grid-column:1/-1}
+.btn{border:0;border-radius:7px;padding:10px 16px;cursor:pointer;
+background:#075985;color:white;margin:5px 4px 0 0;font-size:14px}
+.btn.green{background:#15803d}.btn.gray{background:#64748b}
+.btn.red{background:#b91c1c}
+.item{border:1px solid #dbeafe;border-left:5px solid #0284c7;
+padding:14px;border-radius:8px;margin:10px 0;background:#f8fafc;position:relative}
+.item .del{position:absolute;top:10px;right:10px}
+.check{display:flex;gap:8px;align-items:flex-start;margin:9px 0;font-weight:normal}
+.check input{width:auto;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:#e0f2fe;padding:18px;border-radius:10px;text-align:center}
+.stat b{display:block;font-size:25px;color:#075985}
+footer{text-align:center;color:#64748b;padding:25px;font-size:13px}
+.pillar{border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#f8fafc}
+.pillar h4{margin:0 0 6px;color:#075985}
+.pillar ul{margin:6px 0 8px;padding-left:20px;font-size:14px;color:#334155}
+.pillar textarea{margin-top:4px}
+.tag{display:inline-block;background:#e0f2fe;color:#075985;border-radius:5px;
+padding:2px 8px;font-size:12px;margin-right:6px}
+.note-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;
+font-size:13px;color:#92400e;margin-bottom:14px}
+.riverTag{display:inline-block;background:#dbeafe;color:#1e3a8a;border-radius:6px;
+padding:3px 9px;font-size:12px;margin:3px 4px 0 0}
+select[multiple]{min-height:90px}
+.savebar{font-size:12px;color:#64748b;margin-top:8px}
+@media(max-width:700px){
+ header h1{font-size:17px}
+ .header-left img,.header-right img{height:40px}
+ main{padding:12px}
+ .grid,.stats{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ nav button{padding:12px 15px}
+}
+@media print{
+ nav,.btn,.no-print{display:none!important}
+ .tab{display:block!important}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="header-left">
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="桃園市政府水務局 Logo">
+    <div>
+      <h1>桃園市豪雨災害調查團平台</h1>
+      <small>豪雨災害事件與災害點現地調查系統</small>
+    </div>
+  </div>
+  <div class="header-actions no-print">
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    <button class="btn gray" onclick="document.getElementById('importFile').click()">匯入JSON資料</button>
+    <button class="btn" onclick="saveAnalysis()">儲存分析備註</button>
+    <button class="btn" onclick="window.print()">列印調查報告</button>
+    <button class="btn gray" onclick="exportData()">匯出JSON資料</button>
+    <button class="btn red" onclick="clearAll()">清除本機所有資料</button>
+  </div>
+  <div class="header-right">
+    <div class="header-meta">
+      創建者：HHHuang<br>繁體中文
+    </div>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="桃園市政府 Logo">
+  </div>
+</header>
+
+<nav>
+  <button class="tabBtn active" onclick="showTab('home',this)">首頁</button>
+  <button class="tabBtn" onclick="showTab('event',this)">豪雨事件</button>
+  <button class="tabBtn" onclick="showTab('point',this)">災害點紀錄</button>
+  <button class="tabBtn" onclick="showTab('cause',this)">災害原因</button>
+  <button class="tabBtn" onclick="showTab('plan',this)">建議對策</button>
+  <button class="tabBtn" onclick="showTab('analysis',this)">調查分析</button>
+</nav>
+
+<main>
+
+<section id="home" class="tab active">
+<div class="card">
+<h2>調查團工作儀表板</h2>
+<div class="stats">
+ <div class="stat"><b id="eventCount">0</b>豪雨事件</div>
+ <div class="stat"><b id="pointCount">0</b>災害點</div>
+ <div class="stat"><b id="peopleCount">0</b>受災人口</div>
+ <div class="stat"><b id="damageCount">0</b>受損額度</div>
+</div>
+</div>
+
+<div class="card">
+<h2>平台使用流程</h2>
+<p>① 建立豪雨事件 → ② 新增各災害點 → ③ 記錄淹水與損害 →
+④ 判定可能原因（可對照歷史易淹水熱區） → ⑤ 提出工程及非工程措施 → ⑥ 依六大分析柱進行整合分析。</p>
+<div class="note-box no-print">
+⚠️ 本平台為輔助紀錄與整理工具，所有原因判定、對策建議與分析結論均屬「調查團初步意見」，
+須經水務局、水利署及相關主管機關專業人員現地會勘與正式審查後，始得作為官方結論或政策依據。
+資料儲存於本機 Rust 服務後端（data/state.json），並同步備份於瀏覽器 localStorage；如需正式歸檔，
+請另行匯出 JSON 並依機關資安規範上傳至核准之內部系統。
+</div>
+</div>
+
+<div class="card">
+<h2>桃園市常見易淹水河川／區域參考（供調查比對，非自動判定）</h2>
+<span class="riverTag">南崁溪流域（蘆竹、龜山、桃園）</span>
+<span class="riverTag">老街溪流域（中壢、平鎮、龍潭）</span>
+<span class="riverTag">埔心溪流域（楊梅、新屋）</span>
+<span class="riverTag">社子溪流域（新屋、觀音）</span>
+<span class="riverTag">新街溪流域（桃園）</span>
+<span class="riverTag">富岡地區低窪聚落</span>
+<span class="riverTag">大園沿海低地</span>
+<p style="font-size:13px;color:#64748b;margin-top:10px">
+以上為桃園市地形上常見易受豪雨影響之河川流域與低窪地區，僅供調查團現地比對參考，
+實際成因仍須以本次現地勘查、雨量觀測及水利模式分析結果為準，不得逕行推論特定事件成因。
+</p>
+</div>
+</section>
+
+<section id="event" class="tab">
+<div class="card">
+<h2>豪雨事件資料</h2>
+<div class="grid">
+<label>事件名稱
+<input id="eventName" placeholder="例如：114年○月桃園市豪雨事件">
+</label>
+<label>發生日期
+<input id="eventDate" type="date">
+</label>
+<label>累積雨量（mm，選填）
+<input id="eventRain" type="number" min="0" placeholder="測站累積雨量">
+</label>
+<label>影響行政區（選填，逗號分隔）
+<input id="eventDistrict" placeholder="例如：中壢區、平鎮區">
+</label>
+<label class="full">事件概要
+<textarea id="eventDesc" placeholder="記錄降雨強度、影響河川、排水系統概況、預警發布情形等"></textarea>
+</label>
+</div>
+<button class="btn green" onclick="addEvent()">＋建立事件</button>
+</div>
+
+<div class="card">
+<h3 class="no-print">填寫範例（僅供格式參考，非真實資料）</h3>
+<p style="font-size:13px;color:#64748b" class="no-print">
+例如：因鋒面或颱風外圍環流引進豪雨，短延時強降雨超過區域排水設計標準，
+造成中壢、平鎮部分路段及低窪社區積淹水，調查重點包含降雨特性、排水系統功能、
+河川水位變化與受災情形。實際內容請依本次事件現地調查資料填寫。
+</p>
+<div id="events"></div>
+</div>
+</section>
+
+<section id="point" class="tab">
+<div class="card">
+<h2>災害點紀錄</h2>
+<div class="grid">
+<label>所屬豪雨事件
+<select id="pointEvent"><option value="">（尚未建立事件）</option></select>
+</label>
+<label>行政區
+<select id="district">
+<option>桃園區</option><option>中壢區</option><option>平鎮區</option>
+<option>八德區</option><option>楊梅區</option><option>蘆竹區</option>
+<option>大溪區</option><option>龍潭區</option><option>龜山區</option>
+<option>大園區</option><option>觀音區</option><option>新屋區</option>
+<option>復興區</option>
+</select>
+</label>
+<label>淹水區別
+<select id="areaType">
+<option>都市地區</option><option>農業地區</option>
+<option>都市與農村混合地區</option><option>河川周邊</option>
+<option>低窪聚落</option><option>道路涵洞／地下道</option>
+</select>
+</label>
+<label>淹水地點
+<input id="place" placeholder="道路、社區、車站、涵洞等具體地點">
+</label>
+<label>淹水座標
+<input id="coord" placeholder="例如：25.0123, 121.2345">
+</label>
+<label>相關河川／排水系統（選填）
+<input id="river" placeholder="例如：南崁溪、老街溪、○○雨水下水道">
+</label>
+<label>淹水深度（cm）
+<input id="depth" type="number" min="0">
+</label>
+<label>淹水面積（m²）
+<input id="area" type="number" min="0">
+</label>
+<label>退水時間（小時，選填）
+<input id="drainHour" type="number" min="0" step="0.5">
+</label>
+<label>受災人口數
+<input id="people" type="number" min="0">
+</label>
+<label>受損戶數（選填）
+<input id="households" type="number" min="0">
+</label>
+<label>受損額度（元，估算值）
+<input id="damage" type="number" min="0">
+</label>
+<label class="full">現地調查備註
+<textarea id="note" placeholder="記錄水流方向、積淹水狀況、抽水站運作情形、照片編號、居民訪談重點等。請避免記錄非必要之個人資料（如姓名、電話、身分證字號）。"></textarea>
+</label>
+</div>
+<div class="note-box no-print">
+🔒 個資保護提醒：本頁面用於記錄「地點」與「災情數據」，如需引用居民訪談內容，
+請以去識別化方式摘要重點（例如：「當地居民表示○○」），避免填寫姓名、聯絡方式、
+身分證字號、住址門牌等可識別特定個人之資訊，以符合個人資料保護法之資料最小化原則。
+</div>
+<button class="btn green" onclick="addPoint()">＋新增災害點</button>
+<button class="btn gray no-print" onclick="filterPoints()">篩選／清除篩選</button>
+<select id="filterEvent" class="no-print" style="max-width:260px;display:inline-block;margin-top:8px">
+<option value="">－依事件篩選（全部）－</option>
+</select>
+<div id="points"></div>
+</div>
+</section>
+
+<section id="cause" class="tab">
+<div class="card">
+<h2>災害原因判定</h2>
+<p>依桃園市地形（沿海台地、老街溪／南崁溪等區域排水河川、雨水下水道系統）常見致災機制，
+可複選本次調查現場觀察到之主要原因（可複選，並請於下方說明具體依據）：</p>
+
+<h3>降雨與致災強度</h3>
+<label class="check"><input type="checkbox" class="cause" value="強降雨超過區域排水設計重現期（如5年或10年重現期）"> 強降雨超過區域排水設計重現期（如5年或10年重現期）</label>
+<label class="check"><input type="checkbox" class="cause" value="短延時強降雨（時雨量過大）造成瞬間逕流集中"> 短延時強降雨（時雨量過大）造成瞬間逕流集中</label>
+<label class="check"><input type="checkbox" class="cause" value="連續多日降雨使土壤及排水系統飽和"> 連續多日降雨使土壤及排水系統飽和</label>
+
+<h3>排水系統相關</h3>
+<label class="check"><input type="checkbox" class="cause" value="雨水下水道尚未達現行設計標準（老舊管線容量不足）"> 雨水下水道尚未達現行設計標準（老舊管線容量不足）</label>
+<label class="check"><input type="checkbox" class="cause" value="箱涵、涵管或側溝遭垃圾、淤積物阻塞"> 箱涵、涵管或側溝遭垃圾、淤積物阻塞</label>
+<label class="check"><input type="checkbox" class="cause" value="抽水站故障、跳電或抽排能量不足"> 抽水站故障、跳電或抽排能量不足</label>
+<label class="check"><input type="checkbox" class="cause" value="下游河川高水位造成排水逆流或頂托"> 下游河川高水位造成排水逆流或頂托</label>
+
+<h3>河川與地形相關</h3>
+<label class="check"><input type="checkbox" class="cause" value="河川（如南崁溪、老街溪等）水位超過警戒或堤防溢淹"> 河川（如南崁溪、老街溪等）水位超過警戒或堤防溢淹</label>
+<label class="check"><input type="checkbox" class="cause" value="都市內水氾濫（降雨逕流無法及時排出，非河川外水）"> 都市內水氾濫（降雨逕流無法及時排出，非河川外水）</label>
+<label class="check"><input type="checkbox" class="cause" value="地勢低窪、原為埤塘或坑谷填土地區，排水路徑不佳"> 地勢低窪、原為埤塘或坑谷填土地區，排水路徑不佳</label>
+<label class="check"><input type="checkbox" class="cause" value="台地邊坡逕流集中匯入低地聚落"> 台地邊坡逕流集中匯入低地聚落</label>
+
+<h3>人為與土地使用相關</h3>
+<label class="check"><input type="checkbox" class="cause" value="道路施工、圍籬或臨時構造物阻礙排水路徑"> 道路施工、圍籬或臨時構造物阻礙排水路徑</label>
+<label class="check"><input type="checkbox" class="cause" value="農地或建地開發改變逕流係數，逕流量增加"> 農地或建地開發改變逕流係數，逕流量增加</label>
+<label class="check"><input type="checkbox" class="cause" value="其他"> 其他（請於下方說明）</label>
+
+<textarea id="otherCause" placeholder="其他原因、判定依據（如現場照片編號、水利模式模擬結果、雨量站數據來源）及不確定性說明"></textarea>
+<button class="btn green" onclick="saveCause()">儲存原因判定</button>
+<div id="causeResult"></div>
+<div class="note-box no-print">
+📌 密涅瓦提醒：以上原因判定僅為調查團「現場觀察之假設」，非最終因果結論。
+正式歸因須經水理模式模擬、雨量站實測數據比對及主管機關審查確認，
+調查團應於報告中明確區分「已觀察事實」「推論假設」與「待驗證項目」。
+</div>
+</div>
+</section>
+
+<section id="plan" class="tab">
+<div class="card">
+<h2>建議對策</h2>
+
+<h3>工程措施</h3>
+<label class="check"><input type="checkbox" value="雨水下水道系統擴建或更新（提升排水設計重現期）"> 雨水下水道系統擴建或更新（提升排水設計重現期）</label>
+<label class="check"><input type="checkbox" value="抽水站新設、改善或增加抽排能量"> 抽水站新設、改善或增加抽排能量</label>
+<label class="check"><input type="checkbox" value="河川治理、護岸加高及滯洪池／滯洪設施設置"> 河川治理、護岸加高及滯洪池／滯洪設施設置</label>
+<label class="check"><input type="checkbox" value="排水瓶頸段（箱涵、橋樑段）拓寬或改建"> 排水瓶頸段（箱涵、橋樑段）拓寬或改建</label>
+<label class="check"><input type="checkbox" value="易淹水低窪地區雨水下水道系統改善計畫"> 易淹水低窪地區雨水下水道系統改善計畫</label>
+<label class="check"><input type="checkbox" value="逆止閥、防潮閘門或防洪牆等防溢設施設置"> 逆止閥、防潮閘門或防洪牆等防溢設施設置</label>
+<label class="check"><input type="checkbox" value="道路側溝、箱涵清淤及汛期前巡檢維護機制強化"> 道路側溝、箱涵清淤及汛期前巡檢維護機制強化</label>
+<textarea id="engPlan" placeholder="工程措施具體建議（含優先順序、預估經費來源、主辦機關）"></textarea>
+
+<h3>非工程措施</h3>
+<label class="check"><input type="checkbox" value="豪雨、淹水預警與即時資訊發布（結合水利署及市府災防系統）"> 豪雨、淹水預警與即時資訊發布（結合水利署及市府災防系統）</label>
+<label class="check"><input type="checkbox" value="易淹水地區防災避難與疏散計畫檢討"> 易淹水地區防災避難與疏散計畫檢討</label>
+<label class="check"><input type="checkbox" value="水災危險潛勢地圖更新與公開揭露"> 水災危險潛勢地圖更新與公開揭露</label>
+<label class="check"><input type="checkbox" value="社區防災教育及自主防災組織培力"> 社區防災教育及自主防災組織培力</label>
+<label class="check"><input type="checkbox" value="防汛演練、跨機關通報及應變機制強化"> 防汛演練、跨機關通報及應變機制強化</label>
+<label class="check"><input type="checkbox" value="土地使用及開發許可審查納入逕流分擔與出流管制原則"> 土地使用及開發許可審查納入逕流分擔與出流管制原則</label>
+<label class="check"><input type="checkbox" value="淹水感測器／IoT水位計布設，強化即時監測"> 淹水感測器／IoT水位計布設，強化即時監測</label>
+<textarea id="nonEngPlan" placeholder="非工程措施具體建議（含優先順序、權責機關、預估時程）"></textarea>
+
+<button class="btn green" onclick="savePlan()">儲存對策建議</button>
+<div id="planResult"></div>
+</div>
+</section>
+
+<section id="analysis" class="tab">
+<div class="card">
+<h2>六大調查分析柱</h2>
+
+<div class="pillar">
+<h4>① 降雨特性評估分析</h4>
+<ul>
+<li>本次事件累積雨量、時雨量峰值與周邊雨量測站比較</li>
+<li>與歷史重現期（如5年、10年、25年）降雨強度比對</li>
+<li>降雨延時、雨型（集中型／持續型）對逕流之影響</li>
+</ul>
+<textarea id="p1" placeholder="輸入降雨特性分析結果與資料來源（測站名稱、觀測時間）"></textarea>
+</div>
+
+<div class="pillar">
+<h4>② 流出與治水系統評估</h4>
+<ul>
+<li>雨水下水道、抽水站、滯洪池等治水設施運作情形</li>
+<li>排水系統現況容量與本次降雨逕流量之差距</li>
+<li>抽水站故障、停電或人為操作異常紀錄</li>
+</ul>
+<textarea id="p2" placeholder="輸入治水系統評估結果（含設施清單、運作異常事項）"></textarea>
+</div>
+
+<div class="pillar">
+<h4>③ 氾濫與浸水實態調查</h4>
+<ul>
+<li>各災害點淹水深度、面積、退水時間之空間分布</li>
+<li>外水氾濫（河川溢堤）與內水氾濫（逕流無法排出）之區分</li>
+<li>淹水範圍與地形高程、既有易淹水潛勢圖之比對</li>
+</ul>
+<textarea id="p3" placeholder="輸入氾濫與浸水實態調查結果（可引用災害點紀錄頁資料）"></textarea>
+</div>
+
+<div class="pillar">
+<h4>④ 地形與災害關係分析</h4>
+<ul>
+<li>台地、河谷、低窪聚落、填土區等地形因素與淹水關聯</li>
+<li>坡地逕流匯集路徑與都市化對逕流係數之改變</li>
+<li>地層下陷、道路高程不足等結構性風險因素</li>
+</ul>
+<textarea id="p4" placeholder="輸入地形與災害關係分析結果"></textarea>
+</div>
+
+<div class="pillar">
+<h4>⑤ 道路、交通、人口、農業及都市功能影響</h4>
+<ul>
+<li>道路中斷、地下道封閉對交通之影響範圍與時間</li>
+<li>受災人口、戶數、疏散安置情形統計</li>
+<li>農業損失（作物、養殖）與都市機能（醫療、教育、供水供電）中斷情形</li>
+</ul>
+<textarea id="p5" placeholder="輸入影響層面分析結果（可引用災害點紀錄頁受災人口與受損統計）"></textarea>
+</div>
+
+<div class="pillar">
+<h4>⑥ 多源資料整合解析</h4>
+<ul>
+<li>雨量站、河川水位站、CCTV、空拍／衛星影像等多源資料交叉比對</li>
+<li>民眾通報、里長回報與現地調查結果之一致性檢核</li>
+<li>跨機關（水務局、水利署、消防局、區公所）資料整合與落差說明</li>
+</ul>
+<textarea id="p6" placeholder="輸入多源資料整合解析結果與資料落差、待補充事項"></textarea>
+</div>
+
+<h3>調查團綜合分析備註</h3>
+<textarea id="finalNote" placeholder="輸入跨專業整合分析結論、待確認事項與後續建議"></textarea>
+<div class="note-box no-print">
+✅ 品質檢核提醒：本分析結論送出前，請確認：是否已標示「已知事實／推論假設」；
+是否避免捏造未經查證之數據或條文；是否保留人工覆核與正式簽核欄位；
+是否可提供資料來源以供後續稽核與追溯。
+</div>
+<p class="no-print" style="font-size:13px;color:#64748b">
+💡 「儲存分析備註」「列印調查報告」「匯出JSON資料」「匯入JSON資料」「清除本機所有資料」
+等操作按鈕已移至頁面最上方頁首，方便於任一頁籤皆可快速操作。
+</p>
+</div>
+</section>
+
+</main>
+
+<footer>桃園市豪雨災害調查團平台｜創建者:HHHuang｜資料儲存於本機服務後端，請定期匯出備份</footer>
+
+<script>
+const STORAGE_KEY = 'ty_rain_survey_v2';
+let state = loadState();
+
+function defaultState(){
+ return {events:[],points:[],cause:{items:[],other:''},
+ plan:{engChecks:[],eng:'',nonEngChecks:[],nonEng:''},
+ analysis:{p1:'',p2:'',p3:'',p4:'',p5:'',p6:'',finalNote:''}};
+}
+
+function loadState(){
+ try{
+  let xhr = new XMLHttpRequest();
+  xhr.open('GET','/api/state',false); xhr.send();
+  let raw = (xhr.status===200) ? xhr.responseText : localStorage.getItem(STORAGE_KEY);
+  if(!raw) return defaultState();
+  let parsed = JSON.parse(raw);
+  return Object.assign(defaultState(), parsed);
+ }catch(e){
+  console.error('讀取本機資料失敗，將使用空白狀態', e);
+  return defaultState();
+ }
+}
+
+function persist(){
+ try{
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(e=>console.error('後端儲存失敗',e));
+ }catch(e){
+  console.error('儲存本機資料失敗', e);
+  alert('本機儲存失敗，請檢查瀏覽器儲存空間或改用匯出JSON備份。');
+ }
+}
+
+function showTab(id,btn){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tabBtn').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ btn.classList.add('active');
+}
+
+function esc(s){
+ if(s===undefined||s===null) return '';
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function addEvent(){
+ let n=document.getElementById('eventName').value.trim();
+ if(!n)return alert('請輸入事件名稱');
+ state.events.push({
+  id:'e'+Date.now(),
+  name:n,
+  date:eventDate.value,
+  rain:eventRain.value?+eventRain.value:null,
+  district:eventDistrict.value.trim(),
+  desc:eventDesc.value.trim()
+ });
+ persist();
+ render();
+ eventName.value='';eventDate.value='';eventRain.value='';eventDistrict.value='';eventDesc.value='';
+ alert('豪雨事件已建立並儲存於本機');
+}
+
+function delEvent(id){
+ if(!confirm('確定刪除此豪雨事件？（不會刪除已建立的災害點）'))return;
+ state.events = state.events.filter(e=>e.id!==id);
+ persist();render();
+}
+
+function addPoint(){
+ let p={
+ id:'p'+Date.now(),
+ eventId: pointEvent.value||'',
+ district:district.value,
+ areaType:areaType.value,place:place.value.trim(),coord:coord.value.trim(),
+ river:river.value.trim(),
+ depth:+depth.value||0,area:+area.value||0,
+ drainHour: drainHour.value?+drainHour.value:null,
+ people:+people.value||0,
+ households: households.value?+households.value:0,
+ damage:+damage.value||0,note:note.value.trim()
+ };
+ if(!p.place)return alert('請輸入淹水地點');
+ state.points.push(p);
+ persist();
+ renderPoints();
+ document.querySelectorAll('#point input,#point textarea').forEach(x=>x.value='');
+ alert('災害點已新增並儲存於本機');
+}
+
+function delPoint(id){
+ if(!confirm('確定刪除此災害點紀錄？'))return;
+ state.points = state.points.filter(p=>p.id!==id);
+ persist();renderPoints();
+}
+
+function refreshEventSelects(){
+ let opts = '<option value="">（未指定所屬事件）</option>' +
+  state.events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
+ document.getElementById('pointEvent').innerHTML = state.events.length
+  ? opts : '<option value="">（尚未建立事件，請先至「豪雨事件」頁建立）</option>';
+ document.getElementById('filterEvent').innerHTML =
+  '<option value="">－依事件篩選（全部）－</option>' +
+  state.events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
+}
+
+function render(){
+ document.getElementById('events').innerHTML = state.events.length ? state.events.map((e,i)=>
+ `<div class="item">
+   <button class="del btn red no-print" onclick="delEvent('${e.id}')">刪除</button>
+   <b>${i+1}. ${esc(e.name)}</b><br>
+   日期：${esc(e.date)||'—'}　累積雨量：${e.rain??'—'} mm　影響行政區：${esc(e.district)||'—'}<br>
+   ${esc(e.desc)||''}
+ </div>`).join('') : '<p style="color:#94a3b8">尚無資料，請於上方表單建立豪雨事件。</p>';
+ document.getElementById('eventCount').textContent = state.events.length;
+ refreshEventSelects();
+}
+
+let pointFilterId = '';
+function filterPoints(){
+ pointFilterId = document.getElementById('filterEvent').value;
+ renderPoints();
+}
+
+function renderPoints(){
+ let list = pointFilterId ? state.points.filter(p=>p.eventId===pointFilterId) : state.points;
+ document.getElementById('points').innerHTML = list.length ? list.map((p,i)=>{
+  let evName = state.events.find(e=>e.id===p.eventId);
+  return `<div class="item">
+  <button class="del btn red no-print" onclick="delPoint('${p.id}')">刪除</button>
+  <b>災害點 ${i+1}｜${esc(p.place)}</b>
+  ${evName?`<span class="tag">${esc(evName.name)}</span>`:''}
+  <br>行政區：${esc(p.district)}　區別：${esc(p.areaType)}　座標：${esc(p.coord)||'—'}
+  <br>相關河川／系統：${esc(p.river)||'—'}
+  <br>深度：${p.depth} cm　面積：${p.area} m²　退水時間：${p.drainHour??'—'} 小時
+  <br>受災人口：${p.people} 人　受損戶數：${p.households} 戶　估計受損：${p.damage.toLocaleString()} 元
+  <br>備註：${esc(p.note)||'—'}
+  </div>`;
+ }).join('') : '<p style="color:#94a3b8">尚無資料，請於上方表單新增災害點。</p>';
+
+ let people = list.reduce((s,p)=>s+p.people,0);
+ let damage = list.reduce((s,p)=>s+p.damage,0);
+ document.getElementById('pointCount').textContent = state.points.length;
+ document.getElementById('peopleCount').textContent = state.points.reduce((s,p)=>s+p.people,0);
+ document.getElementById('damageCount').textContent = state.points.reduce((s,p)=>s+p.damage,0).toLocaleString();
+}
+
+function saveCause(){
+ let items=[...document.querySelectorAll('.cause:checked')].map(x=>x.value);
+ state.cause = {items, other: document.getElementById('otherCause').value.trim()};
+ persist();
+ document.getElementById('causeResult').innerHTML =
+  '<b>已選原因：</b>' + (items.length ? '<ul>'+items.map(i=>`<li>${esc(i)}</li>`).join('')+'</ul>' : ' 尚未選擇') +
+  (state.cause.other ? `<b>其他說明：</b>${esc(state.cause.other)}` : '');
+ alert('原因判定已儲存於本機');
+}
+
+function savePlan(){
+ let engChecks=[...document.querySelectorAll('#plan .check input')].filter((x,idx)=>idx<7&&x.checked).map(x=>x.value);
+ let allChecks=[...document.querySelectorAll('#plan .check input')];
+ let engBoxes = allChecks.slice(0,7);
+ let nonEngBoxes = allChecks.slice(7);
+ state.plan = {
+  engChecks: engBoxes.filter(x=>x.checked).map(x=>x.value),
+  eng: document.getElementById('engPlan').value.trim(),
+  nonEngChecks: nonEngBoxes.filter(x=>x.checked).map(x=>x.value),
+  nonEng: document.getElementById('nonEngPlan').value.trim()
+ };
+ persist();
+ document.getElementById('planResult').innerHTML =
+  '<b>已選工程措施：</b>' + (state.plan.engChecks.length?'<ul>'+state.plan.engChecks.map(i=>`<li>${esc(i)}</li>`).join('')+'</ul>':' 無') +
+  '<b>已選非工程措施：</b>' + (state.plan.nonEngChecks.length?'<ul>'+state.plan.nonEngChecks.map(i=>`<li>${esc(i)}</li>`).join('')+'</ul>':' 無');
+ alert('對策建議已儲存於本機');
+}
+
+function saveAnalysis(){
+ state.analysis = {
+  p1:p1.value.trim(),p2:p2.value.trim(),p3:p3.value.trim(),
+  p4:p4.value.trim(),p5:p5.value.trim(),p6:p6.value.trim(),
+  finalNote:finalNote.value.trim()
+ };
+ persist();
+ alert('分析備註已儲存於本機');
+}
+
+function exportData(){
+ let data = Object.assign({}, state, {exportedAt:new Date().toISOString()});
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='taoyuan_heavy_rain_survey_'+Date.now()+'.json';
+ a.click();
+}
+
+function importData(evt){
+ let file = evt.target.files && evt.target.files[0];
+ if(!file) return;
+ let reader = new FileReader();
+ reader.onload = function(e){
+  let parsed;
+  try{
+   parsed = JSON.parse(e.target.result);
+  }catch(err){
+   alert('匯入失敗：檔案不是有效的JSON格式。');
+   evt.target.value='';
+   return;
+  }
+  // 基本結構驗證，避免匯入非本平台格式或惡意資料
+  let valid = parsed && typeof parsed==='object' &&
+   Array.isArray(parsed.events) && Array.isArray(parsed.points);
+  if(!valid){
+   alert('匯入失敗：JSON內容不符合本平台資料格式（缺少 events 或 points 欄位）。');
+   evt.target.value='';
+   return;
+  }
+  let mode = confirm(
+   '偵測到匯入資料包含 '+parsed.events.length+' 筆豪雨事件、'+parsed.points.length+' 筆災害點。\n\n'+
+   '按「確定」＝【覆蓋】目前本機所有資料（建議先匯出備份）\n'+
+   '按「取消」＝【合併】匯入資料至目前資料（可能產生重複項目，請匯入後自行檢查）'
+  );
+  let newState = defaultState();
+  if(mode){
+   // 覆蓋模式
+   newState.events = parsed.events||[];
+   newState.points = parsed.points||[];
+   newState.cause = parsed.cause||newState.cause;
+   newState.plan = parsed.plan||newState.plan;
+   newState.analysis = parsed.analysis||newState.analysis;
+  }else{
+   // 合併模式：保留現有資料，附加匯入資料
+   newState.events = state.events.concat(parsed.events||[]);
+   newState.points = state.points.concat(parsed.points||[]);
+   newState.cause = state.cause;
+   newState.plan = state.plan;
+   newState.analysis = state.analysis;
+  }
+  state = newState;
+  persist();
+  render();
+  renderPoints();
+  hydrateForm();
+  alert('匯入完成。請至各頁籤核對資料正確性後，再進行後續儲存或列印。');
+  evt.target.value='';
+ };
+ reader.onerror = function(){
+  alert('讀取檔案時發生錯誤，請確認檔案未損毀後重試。');
+  evt.target.value='';
+ };
+ reader.readAsText(file, 'utf-8');
+}
+
+function clearAll(){
+ if(!confirm('⚠️ 此操作將清除本機所有已儲存資料（事件、災害點、原因、對策、分析），且無法復原。\n建議先「匯出JSON資料」備份後再清除。\n確定要繼續嗎？'))return;
+ if(!confirm('請再次確認：真的要清除所有本機資料嗎？'))return;
+ localStorage.removeItem(STORAGE_KEY);
+ fetch('/api/state',{method:'DELETE'}).catch(e=>console.error('後端清除失敗',e));
+ state = defaultState();
+ hydrateForm();
+ render();renderPoints();
+ alert('本機資料已清除。');
+}
+
+function hydrateForm(){
+ document.getElementById('otherCause').value = state.cause.other||'';
+ document.querySelectorAll('.cause').forEach(x=>{
+  x.checked = state.cause.items && state.cause.items.includes(x.value);
+ });
+ let allChecks=[...document.querySelectorAll('#plan .check input')];
+ let engBoxes = allChecks.slice(0,7);
+ let nonEngBoxes = allChecks.slice(7);
+ engBoxes.forEach(x=>x.checked = state.plan.engChecks && state.plan.engChecks.includes(x.value));
+ nonEngBoxes.forEach(x=>x.checked = state.plan.nonEngChecks && state.plan.nonEngChecks.includes(x.value));
+ document.getElementById('engPlan').value = state.plan.eng||'';
+ document.getElementById('nonEngPlan').value = state.plan.nonEng||'';
+ document.getElementById('p1').value = state.analysis.p1||'';
+ document.getElementById('p2').value = state.analysis.p2||'';
+ document.getElementById('p3').value = state.analysis.p3||'';
+ document.getElementById('p4').value = state.analysis.p4||'';
+ document.getElementById('p5').value = state.analysis.p5||'';
+ document.getElementById('p6').value = state.analysis.p6||'';
+ document.getElementById('finalNote').value = state.analysis.finalNote||'';
+}
+
+// 初始化
+render();
+renderPoints();
+hydrateForm();
+</script>
+</body>
+</html>
