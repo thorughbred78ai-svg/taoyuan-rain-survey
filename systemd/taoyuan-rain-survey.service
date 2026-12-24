@@ -1,0 +1,12 @@
+[Unit]
+Description=Taoyuan Rain Survey
+After=network.target
+
+[Service]
+WorkingDirectory=%h/projects/taoyuan-rain-survey
+ExecStart=%h/projects/taoyuan-rain-survey/target/release/taoyuan-rain-survey
+Environment=IDLE_TIMEOUT_SECS=600
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
