@@ -35,6 +35,10 @@
 - 後端持久化：`GET/PUT/DELETE /api/state`，狀態存 `data/state.json`（`DATA_DIR` 可覆寫），原子寫入、單筆上限 10MB、結構驗證（須含 events/points 陣列）；瀏覽器 localStorage 同步備份與 fallback
 - `GET /api/health` 健康檢查
 
+### Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/status`、`/events`、`/subscribe` 指令查詢與訂閱推播（去重）。token 只走 `TELEGRAM_BOT_TOKEN` 環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ### 建置與執行
 
 ```bash
@@ -123,6 +127,10 @@ A system for heavy-rain disaster events and on-site disaster-point surveys: a si
 - Binds `127.0.0.1:8896` (overridable with the `BIND_ADDR` environment variable)
 - Backend persistence: `GET/PUT/DELETE /api/state`; state stored in `data/state.json` (`DATA_DIR` overridable), atomic writes, 10MB single-record limit, structure validation (must contain events/points arrays); browser localStorage synchronous backup and fallback
 - `GET /api/health` health check
+
+### Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/status`, `/events`, `/subscribe` queries plus deduplicated subscription pushes. Token via `TELEGRAM_BOT_TOKEN` environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 ### Build and run
 
