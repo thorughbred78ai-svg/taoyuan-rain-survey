@@ -81,3 +81,7 @@ curl http://127.0.0.1:8896/api/health          # 觸發喚醒
 ## 授權
 
 MIT License，Copyright (c) 2026 HHHuang
+
+## 記憶體分配器
+
+全域分配器採 [mimalloc](https://github.com/microsoft/mimalloc)（feature `mimalloc`，預設啟用）；以 `cargo build --release --no-default-features` 可改回系統分配器。小型服務建議設定環境變數 `MIMALLOC_ARENA_EAGER_COMMIT=0` 降低閒置 RSS。

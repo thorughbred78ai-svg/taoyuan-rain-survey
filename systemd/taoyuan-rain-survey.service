@@ -3,6 +3,7 @@ Description=Taoyuan Rain Survey
 After=network.target
 
 [Service]
+Environment=MIMALLOC_ARENA_EAGER_COMMIT=0
 WorkingDirectory=%h/projects/taoyuan-rain-survey
 ExecStart=%h/projects/taoyuan-rain-survey/target/release/taoyuan-rain-survey
 Environment=IDLE_TIMEOUT_SECS=600
