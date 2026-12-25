@@ -684,5 +684,238 @@ render();
 renderPoints();
 hydrateForm();
 </script>
+<script>
+/* i18n: Traditional Chinese / English instant toggle.
+   Dictionary-based DOM translation layer: existing logic, APIs and stored
+   data values are untouched. Option values and input/textarea values are
+   never rewritten; only visible text, placeholder/title/aria-label,
+   document title, alert/confirm messages and Chart.js labels translate.
+   User-entered / seed data and proper nouns not in the dictionary stay
+   in the original language. Preference persists in localStorage. */
+(function () {
+  var STORAGE_KEY = 'taoyuan-rain-survey-lang';
+  var DICT = {"下游河川高水位造成排水逆流或頂托": "High downstream river levels caused drainage backflow or backwater", "中壢區": "Zhongli District", "事件名稱": "Event name", "事件概要": "Event summary", "人": "persons", "人為與土地使用相關": "Human activity and land-use related", "以上為桃園市地形上常見易受豪雨影響之河川流域與低窪地區，僅供調查團現地比對參考，": "The above are river basins and low-lying areas in Taoyuan City that are commonly affected by heavy rain due to terrain, provided only as an on-site comparison reference for the survey team;", "估計受損：": "Estimated losses: ", "低窪聚落": "Low-lying settlement", "例如：": "e.g. ", "例如：114年○月桃園市豪雨事件": "e.g. Taoyuan City heavy-rain event, [month] 2025 (ROC 114)", "例如：中壢區、平鎮區": "e.g. Zhongli District, Pingzhen District", "例如：南崁溪、老街溪、○○雨水下水道": "e.g. Nankan Creek, Laojie Creek, XX storm sewer", "例如：因鋒面或颱風外圍環流引進豪雨，短延時強降雨超過區域排水設計標準，": "e.g. Heavy rain brought by a front or the outer circulation of a typhoon; short-duration intense rainfall exceeded the regional drainage design standard,", "依事件篩選（全部）": "Filter by event (all)", "依六大分析柱進行整合分析": "Run an integrated analysis across the six analysis pillars", "依桃園市地形（沿海台地、老街溪／南崁溪等區域排水河川、雨水下水道系統）常見致災機制，": "Based on common disaster mechanisms given Taoyuan City's terrain (coastal terraces, regional drainage rivers such as Laojie Creek / Nankan Creek, and the storm-sewer system),", "個資保護提醒：本頁面用於記錄「地點」與「災情數據」，如需引用居民訪談內容，": "Personal-data protection reminder: this page records locations and disaster data. If you cite resident interviews,", "偵測到匯入資料包含": "Detected imported data containing", "備註：": "Notes: ", "儲存分析備註": "Save analysis notes", "儲存原因判定": "Save cause assessment", "儲存對策建議": "Save countermeasure recommendations", "儲存本機資料失敗": "Failed to save local data", "元": "NT$", "八德區": "Bade District", "六大調查分析柱": "Six survey analysis pillars", "其他": "Other", "其他原因、判定依據（如現場照片編號、水利模式模擬結果、雨量站數據來源）及不確定性說明": "Other causes, assessment basis (e.g. site photo numbers, hydraulic model results, rain-gauge data sources) and uncertainty notes", "其他說明：": "Other notes: ", "其他（請於下方說明）": "Other (explain below)", "分析備註已儲存於本機": "Analysis notes saved locally", "列印調查報告": "Print survey report", "判定可能原因（可對照歷史易淹水熱區）": "Assess likely causes (compare with historically flood-prone hotspots)", "刪除": "Delete", "創建者": "Creator", "匯入JSON資料": "Import JSON data", "匯入失敗：JSON內容不符合本平台資料格式（缺少 events 或 points 欄位）。": "Import failed: the JSON content does not match this platform's data format (missing events or points fields).", "匯入失敗：檔案不是有效的JSON格式。": "Import failed: the file is not valid JSON.", "匯入完成。請至各頁籤核對資料正確性後，再進行後續儲存或列印。": "Import complete. Check data correctness on each tab before further saving or printing.", "匯出JSON資料": "Export JSON data", "區別：": "Area type: ", "區域參考（供調查比對，非自動判定）": "Area reference (for survey comparison, not an automatic determination)", "南崁溪": "Nankan Creek", "南崁溪流域（蘆竹、龜山、桃園）": "Nankan Creek basin (Luzhu, Guishan, Taoyuan)", "原因判定已儲存於本機": "Cause assessment saved locally", "受損戶數（選填）": "Affected households (optional)", "受損戶數：": "Affected households: ", "受損額度": "Estimated losses", "受損額度（元，估算值）": "Estimated losses (NT$, estimated)", "受災人口": "Affected population", "受災人口、戶數、疏散安置情形統計": "Statistics on affected population, households, evacuation and sheltering", "受災人口數": "Affected population (persons)", "可複選本次調查現場觀察到之主要原因（可複選，並請於下方說明具體依據）：": "select the main causes observed on site in this survey (multiple selection allowed; explain the specific basis below):", "台地、河谷、低窪聚落、填土區等地形因素與淹水關聯": "Relationship between terrain factors (terraces, river valleys, low-lying settlements, filled areas) and flooding", "台地邊坡逕流集中匯入低地聚落": "Terrace-slope runoff concentrated into lowland settlements", "各災害點淹水深度、面積、退水時間之空間分布": "Spatial distribution of flooding depth, area and drainage time at each disaster point", "品質檢核提醒：本分析結論送出前，請確認：是否已標示「已知事實／推論假設」；": "Quality-check reminder: before submitting these analysis conclusions, confirm: whether known facts / inferred hypotheses are marked;", "土地使用及開發許可審查納入逕流分擔與出流管制原則": "Incorporate runoff-sharing and outflow-control principles into land-use and development-permit review", "地下道": "Underpass", "地勢低窪、原為埤塘或坑谷填土地區，排水路徑不佳": "Low-lying terrain, formerly ponds or filled valleys, with poor drainage paths", "地層下陷、道路高程不足等結構性風險因素": "Structural risk factors such as land subsidence and insufficient road elevation", "地形與災害關係分析": "Terrain and disaster relationship analysis", "坡地逕流匯集路徑與都市化對逕流係數之改變": "Hillslope runoff convergence paths and urbanization effects on the runoff coefficient", "埔心溪流域（楊梅、新屋）": "Puxin Creek basin (Yangmei, Xinwu)", "填寫範例（僅供格式參考，非真實資料）": "Example entry (format reference only, not real data)", "外水氾濫（河川溢堤）與內水氾濫（逕流無法排出）之區分": "Distinction between external flooding (river levee overtopping) and internal flooding (runoff unable to drain)", "多源資料整合解析": "Multi-source data integration analysis", "大園區": "Dayuan District", "大園沿海低地": "Dayuan coastal lowlands", "大溪區": "Daxi District", "密涅瓦提醒：以上原因判定僅為調查團「現場觀察之假設」，非最終因果結論。": "Reminder: the above cause assessment is only the survey team's on-site observation hypothesis, not a final causal conclusion.", "富岡地區低窪聚落": "Low-lying settlements in the Fugang area", "實際成因仍須以本次現地勘查、雨量觀測及水利模式分析結果為準，不得逕行推論特定事件成因。": "actual causes must still be based on this on-site investigation, rainfall observations and hydraulic model analysis; do not infer the cause of a specific event directly.", "對策建議已儲存於本機": "Countermeasure recommendations saved locally", "小時": "hours", "尚未選擇": "None selected yet", "尚無資料，請於上方表單建立豪雨事件。": "No data yet. Create a heavy-rain event using the form above.", "尚無資料，請於上方表單新增災害點。": "No data yet. Add a disaster point using the form above.", "工程措施": "Structural measures", "工程措施具體建議（含優先順序、預估經費來源、主辦機關）": "Specific structural-measure recommendations (including priority, estimated funding sources, lead agency)", "已選原因：": "Selected causes: ", "已選工程措施：": "Selected structural measures: ", "已選非工程措施：": "Selected non-structural measures: ", "平台使用流程": "How to use this platform", "平鎮區": "Pingzhen District", "座標：": "Coordinates: ", "建立事件": "Create event", "建立豪雨事件": "Create a heavy-rain event", "建議先「匯出JSON資料」備份後再清除。": "It is recommended to export a JSON backup before clearing.", "建議對策": "Recommended countermeasures", "強降雨超過區域排水設計重現期（如5年或10年重現期）": "Intense rainfall exceeded the regional drainage design return period (e.g. 5-year or 10-year return period)", "影響行政區（選填，逗號分隔）": "Affected districts (optional, comma-separated)", "影響行政區：": "Affected districts: ", "後端儲存失敗": "Backend save failed", "後端清除失敗": "Backend clear failed", "復興區": "Fuxing District", "戶": "households", "所屬豪雨事件": "Associated heavy-rain event", "抽水站": "pumping station", "抽水站故障、停電或人為操作異常紀錄": "Records of pumping-station failures, power outages or abnormal manual operation", "抽水站故障、跳電或抽排能量不足": "Pumping-station failure, power trip, or insufficient pumping capacity", "抽水站新設、改善或增加抽排能量": "Build new pumping stations, improve them, or increase pumping capacity", "按「取消」＝【合併】匯入資料至目前資料（可能產生重複項目，請匯入後自行檢查）": "Click Cancel = [Merge] imported data into current data (duplicates may occur; check after importing)", "按「確定」＝【覆蓋】目前本機所有資料（建議先匯出備份）": "Click OK = [Overwrite] all current local data (export a backup first is recommended)", "排水瓶頸段（箱涵、橋樑段）拓寬或改建": "Widen or rebuild drainage bottleneck sections (box culverts, bridge sections)", "排水系統現況容量與本次降雨逕流量之差距": "Gap between current drainage-system capacity and this event's rainfall runoff", "排水系統相關": "Drainage-system related", "提出工程及非工程措施": "Propose structural and non-structural measures", "新增各災害點": "Add disaster points", "新增災害點": "Add disaster point", "新屋區": "Xinwu District", "新街溪流域（桃園）": "Xinjie Creek basin (Taoyuan)", "日期：": "Date: ", "易淹水低窪地區雨水下水道系統改善計畫": "Storm-sewer system improvement plan for flood-prone low-lying areas", "易淹水地區防災避難與疏散計畫檢討": "Review disaster evacuation and sheltering plans for flood-prone areas", "是否可提供資料來源以供後續稽核與追溯。": "and whether data sources can be provided for later audit and traceability.", "是否避免捏造未經查證之數據或條文；是否保留人工覆核與正式簽核欄位；": "whether unverified data or provisions have been avoided; whether manual review and formal sign-off fields are retained;", "本平台為輔助紀錄與整理工具，所有原因判定、對策建議與分析結論均屬「調查團初步意見」，": "This platform is a record-keeping and organization aid. All cause assessments, countermeasure recommendations and analysis conclusions are the survey team's preliminary opinions,", "本機儲存失敗，請檢查瀏覽器儲存空間或改用匯出JSON備份。": "Local save failed. Check browser storage space or export a JSON backup instead.", "本機資料已清除。": "Local data cleared.", "本次事件累積雨量、時雨量峰值與周邊雨量測站比較": "Cumulative rainfall of this event and peak hourly rainfall compared with surrounding rain gauges", "桃園區": "Taoyuan District", "桃園市": "Taoyuan City", "桃園市常見易淹水河川": "Commonly flood-prone rivers in Taoyuan City", "桃園市常見易淹水河川／區域參考（供調查比對，非自動判定）": "Commonly flood-prone rivers / areas in Taoyuan City (reference for survey comparison, not an automatic determination)", "桃園市豪雨災害調查團平台": "Taoyuan Heavy Rain Disaster Survey Team Platform", "楊梅區": "Yangmei District", "正式歸因須經水理模式模擬、雨量站實測數據比對及主管機關審查確認，": "Formal attribution requires hydraulic model simulation, comparison with measured rain-gauge data, and confirmation through review by the competent authority;", "此操作將清除本機所有已儲存資料（事件、災害點、原因、對策、分析），且無法復原。": "This will clear all locally saved data (events, disaster points, causes, countermeasures, analysis) and cannot be undone.", "民眾通報、里長回報與現地調查結果之一致性檢核": "Consistency check between public reports, village-chief reports and on-site survey results", "水位計布設，強化即時監測": "water-level gauge deployment to strengthen real-time monitoring", "水利署": "Water Resources Agency", "水務局": "Water Resources Bureau", "水災危險潛勢地圖更新與公開揭露": "Update and publicly disclose flood hazard potential maps", "氾濫與浸水實態調查": "Inundation and flooding conditions survey", "河川周邊": "Riverside area", "河川水位變化與受災情形。實際內容請依本次事件現地調查資料填寫。": "river water-level changes and damage conditions. Fill in actual content based on the on-site survey data for this event.", "河川治理、護岸加高及滯洪池／滯洪設施設置": "River management, raise revetments, and build detention ponds / detention facilities", "河川與地形相關": "River and terrain related", "河川（如南崁溪、老街溪等）水位超過警戒或堤防溢淹": "River levels (e.g. Nankan Creek, Laojie Creek) exceeded warning levels or levees overtopped", "流出與治水系統評估": "Outflow and flood-control system assessment", "深度：": "Depth: ", "淹水區別": "Flooding area type", "淹水地點": "Flooding location", "淹水座標": "Flooding coordinates", "淹水感測器": "Flood sensors", "淹水感測器／IoT水位計布設，強化即時監測": "Deploy flood sensors / IoT water-level gauges to strengthen real-time monitoring", "淹水深度（cm）": "Flooding depth (cm)", "淹水範圍與地形高程、既有易淹水潛勢圖之比對": "Comparison of flooded extent with terrain elevation and existing flood-potential maps", "淹水面積（m²）": "Flooded area (m²)", "清除本機所有資料": "Clear all local data", "測站累積雨量": "Station cumulative rainfall", "滯洪池": "detention pond", "滯洪設施設置": "Build detention facilities", "災害原因": "Disaster causes", "災害原因判定": "Disaster cause assessment", "災害點": "Disaster points", "災害點已新增並儲存於本機": "Disaster point added and saved locally", "災害點紀錄": "Disaster-point records", "無": "None", "現地調查備註": "On-site survey notes", "發生日期": "Date of occurrence", "相關河川／排水系統（選填）": "Related river / drainage system (optional)", "相關河川／系統：": "Related river / system: ", "短延時強降雨（時雨量過大）造成瞬間逕流集中": "Short-duration intense rainfall (excessive hourly rainfall) caused instantaneous runoff concentration", "確定刪除此災害點紀錄？": "Delete this disaster-point record?", "確定刪除此豪雨事件？（不會刪除已建立的災害點）": "Delete this heavy-rain event? (Existing disaster points will not be deleted)", "確定要繼續嗎？": "Are you sure you want to continue?", "社區防災教育及自主防災組織培力": "Community disaster-prevention education and capacity building for self-help disaster organizations", "社子溪流域（新屋、觀音）": "Shezi Creek basin (Xinwu, Guanyin)", "筆災害點。": "disaster points.", "筆豪雨事件、": "heavy-rain events and", "等操作按鈕已移至頁面最上方頁首，方便於任一頁籤皆可快速操作。": "action buttons have been moved to the page header at the top, so they can be used quickly from any tab.", "箱涵、涵管或側溝遭垃圾、淤積物阻塞": "Box culverts, culvert pipes or side ditches blocked by garbage or sediment", "篩選／清除篩選": "Filter / clear filter", "累積雨量（mm，選填）": "Cumulative rainfall (mm, optional)", "累積雨量：": "Cumulative rainfall: ", "繁體中文": "Traditional Chinese", "老街溪": "Laojie Creek", "老街溪流域（中壢、平鎮、龍潭）": "Laojie Creek basin (Zhongli, Pingzhen, Longtan)", "與歷史重現期（如5年、10年、25年）降雨強度比對": "Comparison with historical return-period (e.g. 5, 10, 25 years) rainfall intensities", "蘆竹區": "Luzhu District", "行政區": "District", "觀音區": "Guanyin District", "記錄水流方向、積淹水狀況、抽水站運作情形、照片編號、居民訪談重點等。請避免記錄非必要之個人資料（如姓名、電話、身分證字號）。": "Record flow direction, flooding conditions, pumping-station operation, photo numbers, key points of resident interviews, etc. Avoid recording unnecessary personal data (such as names, phone numbers, ID numbers).", "記錄淹水與損害": "Record flooding and damage", "記錄降雨強度、影響河川、排水系統概況、預警發布情形等": "Record rainfall intensity, affected rivers, drainage-system overview, warning issuance, etc.", "調查分析": "Survey analysis", "調查團工作儀表板": "Survey team dashboard", "調查團應於報告中明確區分「已觀察事實」「推論假設」與「待驗證項目」。": "the survey team should clearly distinguish observed facts, inferred hypotheses and items to be verified in the report.", "調查團綜合分析備註": "Survey team integrated analysis notes", "請以去識別化方式摘要重點（例如：「當地居民表示○○」），避免填寫姓名、聯絡方式、": "summarize the key points in de-identified form (e.g. \"a local resident said XX\") and avoid names, contact details,", "請再次確認：真的要清除所有本機資料嗎？": "Please confirm again: do you really want to clear all local data?", "請另行匯出 JSON 並依機關資安規範上傳至核准之內部系統。": "export the JSON separately and upload it to an approved internal system in accordance with agency information-security rules.", "請輸入事件名稱": "Please enter an event name", "請輸入淹水地點": "Please enter a flooding location", "讀取本機資料失敗，將使用空白狀態": "Failed to read local data; starting with a blank state", "讀取檔案時發生錯誤，請確認檔案未損毀後重試。": "An error occurred while reading the file. Confirm the file is not corrupted and try again.", "豪雨、淹水預警與即時資訊發布（結合水利署及市府災防系統）": "Heavy-rain and flooding warnings and real-time information release (integrated with Water Resources Agency and city disaster-prevention systems)", "豪雨事件": "Heavy-rain events", "豪雨事件已建立並儲存於本機": "Heavy-rain event created and saved locally", "豪雨事件資料": "Heavy-rain event data", "豪雨災害事件與災害點現地調查系統": "Heavy-rain disaster events and on-site disaster-point survey system", "資料儲存於本機 Rust 服務後端（data/state.json），並同步備份於瀏覽器 localStorage；如需正式歸檔，": "Data is stored in the local Rust service backend (data/state.json) and backed up in browser localStorage; for formal archiving,", "資料儲存於本機服務後端，請定期匯出備份": "Data is stored in the local service backend; export backups regularly", "跨機關（水務局、水利署、消防局、區公所）資料整合與落差說明": "Inter-agency (Water Resources Bureau, Water Resources Agency, Fire Department, district offices) data integration and gap explanation", "身分證字號、住址門牌等可識別特定個人之資訊，以符合個人資料保護法之資料最小化原則。": "ID numbers, home addresses and other information that can identify a specific individual, in line with the data-minimization principle of the Personal Data Protection Act.", "輸入地形與災害關係分析結果": "Enter terrain and disaster relationship analysis results", "輸入多源資料整合解析結果與資料落差、待補充事項": "Enter multi-source data integration results, data gaps and items to be supplemented", "輸入影響層面分析結果（可引用災害點紀錄頁受災人口與受損統計）": "Enter impact analysis results (affected-population and loss statistics from the disaster-point records tab may be cited)", "輸入氾濫與浸水實態調查結果（可引用災害點紀錄頁資料）": "Enter inundation survey results (data from the disaster-point records tab may be cited)", "輸入治水系統評估結果（含設施清單、運作異常事項）": "Enter flood-control system assessment results (including facility list and operation anomalies)", "輸入跨專業整合分析結論、待確認事項與後續建議": "Enter interdisciplinary integrated analysis conclusions, items to confirm and follow-up recommendations", "輸入降雨特性分析結果與資料來源（測站名稱、觀測時間）": "Enter rainfall-characteristics analysis results and data sources (station names, observation times)", "農地或建地開發改變逕流係數，逕流量增加": "Farmland or building-land development changed the runoff coefficient, increasing runoff", "農業地區": "Agricultural area", "農業損失（作物、養殖）與都市機能（醫療、教育、供水供電）中斷情形": "Agricultural losses (crops, aquaculture) and disruption of urban functions (medical care, education, water and power supply)", "退水時間（小時，選填）": "Drainage time (hours, optional)", "退水時間：": "Drainage time: ", "逆止閥、防潮閘門或防洪牆等防溢設施設置": "Install anti-overflow facilities such as check valves, tide gates or flood walls", "造成中壢、平鎮部分路段及低窪社區積淹水，調查重點包含降雨特性、排水系統功能、": "causing flooding on some road sections and in low-lying communities in Zhongli and Pingzhen; survey focuses include rainfall characteristics, drainage-system function,", "連續多日降雨使土壤及排水系統飽和": "Consecutive days of rainfall saturated the soil and drainage system", "道路、交通、人口、農業及都市功能影響": "Impacts on roads, transport, population, agriculture and urban functions", "道路、社區、車站、涵洞等具體地點": "Specific location such as a road, community, station or culvert", "道路中斷、地下道封閉對交通之影響範圍與時間": "Extent and duration of traffic impacts from road closures and underpass closures", "道路側溝、箱涵清淤及汛期前巡檢維護機制強化": "Dredge road side ditches and box culverts and strengthen pre-flood-season inspection and maintenance", "道路施工、圍籬或臨時構造物阻礙排水路徑": "Road works, fences or temporary structures obstructed drainage paths", "道路涵洞": "Road culvert", "道路涵洞／地下道": "Road culvert / underpass", "選填": "optional", "都市內水氾濫（降雨逕流無法及時排出，非河川外水）": "Urban internal flooding (rainfall runoff could not drain in time; not river water)", "都市地區": "Urban area", "都市與農村混合地區": "Mixed urban-rural area", "防汛演練、跨機關通報及應變機制強化": "Strengthen flood drills, inter-agency notification and response mechanisms", "降雨延時、雨型（集中型／持續型）對逕流之影響": "Effects of rainfall duration and hyetograph pattern (concentrated / sustained) on runoff", "降雨特性評估分析": "Rainfall characteristics assessment", "降雨與致災強度": "Rainfall and disaster intensity", "雨水下水道": "storm sewer", "雨水下水道、抽水站、滯洪池等治水設施運作情形": "Operation of flood-control facilities such as storm sewers, pumping stations and detention ponds", "雨水下水道尚未達現行設計標準（老舊管線容量不足）": "Storm sewers do not yet meet current design standards (insufficient capacity of old pipelines)", "雨水下水道系統擴建或更新（提升排水設計重現期）": "Expand or renew the storm-sewer system (raise the drainage design return period)", "雨量站、河川水位站、CCTV、空拍／衛星影像等多源資料交叉比對": "Cross-comparison of multi-source data such as rain gauges, river water-level stations, CCTV, aerial / satellite imagery", "非工程措施": "Non-structural measures", "非工程措施具體建議（含優先順序、權責機關、預估時程）": "Specific non-structural-measure recommendations (including priority, responsible agencies, estimated schedule)", "面積：": "Area: ", "須經水務局、水利署及相關主管機關專業人員現地會勘與正式審查後，始得作為官方結論或政策依據。": "and may serve as official conclusions or policy grounds only after on-site joint inspection and formal review by professionals of the Water Resources Bureau, the Water Resources Agency and other competent authorities.", "首頁": "Home", "龍潭區": "Longtan District", "龜山區": "Guishan District", "（尚未建立事件）": "(No event created yet)", "（尚未建立事件，請先至「豪雨事件」頁建立）": "(No event yet; please create one on the Heavy-rain events tab first)", "（未指定所屬事件）": "(No associated event specified)", "相關河川": "Related river", "河川治理": "River management", "護岸加高": "raise revetments", "及": "and", "資料儲存於本機": "Data is stored in the local", "服務後端": "service backend", "並同步備份於瀏覽器": "and backed up in the browser", "如需正式歸檔": "for formal archiving", "年": "year", "月": "month", "尚未建立事件": "No event created yet", "排水系統": "drainage system", "淹水面積": "Flooded area", "請以去識別化方式摘要重點": "summarize the key points in de-identified form", "當地居民表示": "a local resident said", "避免填寫姓名": "avoid names", "聯絡方式": "contact details", "篩選": "Filter", "清除篩選": "Clear filter", "依": "Based on", "地形": "terrain", "沿海台地": "coastal terraces", "等區域排水河川": "and other regional drainage rivers", "系統": "system", "常見致災機制": "common disaster mechanisms", "降雨延時": "Rainfall duration", "雨型": "hyetograph pattern", "集中型": "concentrated", "持續型": "sustained", "對逕流之影響": "effects on runoff", "雨量站": "rain gauges", "河川水位站": "river water-level stations", "空拍": "aerial photography", "衛星影像": "satellite imagery", "等多源資料交叉比對": "and other multi-source data cross-comparison", "品質檢核提醒": "Quality-check reminder", "本分析結論送出前": "before submitting these analysis conclusions", "請確認": "please confirm", "是否已標示": "whether marked", "已知事實": "known facts", "推論假設": "inferred hypotheses", "未指定所屬事件": "No associated event specified", "請先至": "please first go to", "頁建立": "tab to create one", "按": "Click", "確定": "OK", "覆蓋": "Overwrite", "目前本機所有資料": "all current local data", "建議先匯出備份": "export a backup first is recommended", "取消": "Cancel", "合併": "Merge", "匯入資料至目前資料": "merge imported data into current data", "可能產生重複項目": "duplicates may occur", "請匯入後自行檢查": "check after importing", "河川": "river", " 人": " persons", " 戶": " households", " 元": " NT$", "及滯洪池": "and detention ponds", "按「確定」": "Click \"OK\"", "按「取消」": "Click \"Cancel\"", "114年": "2025 (ROC 114)", "月桃園市豪雨事件": "Taoyuan City heavy-rain event"};
+  var keys = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
+  var CJK = /[\u3400-\u9fff]/;
+  var PUNCT = { '，': ', ', '。': '. ', '：': ': ', '；': '; ', '？': '? ', '！': '! ',
+    '（': ' (', '）': ') ', '、': ', ', '「': '"', '」': '"', '『': '"', '』': '"',
+    '／': ' / ', '｜': ' | ', '…': '...', '○○': 'XX', '○': 'X', '【': '[', '】': '] ',
+    '＝': ' = ', '＋': '+', '－': '-', '　': ' ' };
+  var lang = 'zh';
+  try { lang = localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'zh'; } catch (e) {}
+  var textOrig = new WeakMap();   // text node -> {orig, applied}
+  var attrOrig = new WeakMap();   // element -> {attr: {orig, applied}}
+  var titleOrig = document.title;
+  var applying = false;
+
+  function translate(s) {
+    if (typeof s !== 'string' || !CJK.test(s)) return s;
+    var trimmed = s.trim();
+    if (Object.prototype.hasOwnProperty.call(DICT, trimmed)) {
+      return s.replace(trimmed, DICT[trimmed]);
+    }
+    var out = s;
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].length < 2) continue; // single-char entries: exact match only
+      if (out.indexOf(keys[i]) !== -1) out = out.split(keys[i]).join(DICT[keys[i]]);
+    }
+    Object.keys(PUNCT).forEach(function (p) {
+      if (out.indexOf(p) !== -1) out = out.split(p).join(PUNCT[p]);
+    });
+    return out.replace(/[ ]{2,}/g, ' ').replace(/ ([,.;:!?%)])/g, '$1').replace(/([(]) /g, '$1');
+  }
+
+  function skipNode(node) {
+    var el = node.parentElement;
+    while (el) {
+      var tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'CODE' || tag === 'PRE') return true;
+      if (el.hasAttribute && el.hasAttribute('data-i18n-skip')) return true;
+      if (el.id === 'i18nToggleBtn') return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function applyTextNode(node) {
+    if (skipNode(node)) return;
+    var rec = textOrig.get(node);
+    var cur = node.nodeValue;
+    if (!rec || (cur !== rec.applied && cur !== rec.orig)) {
+      rec = { orig: cur, applied: cur };
+      textOrig.set(node, rec);
+    }
+    var next = lang === 'en' ? translate(rec.orig) : rec.orig;
+    if (node.nodeValue !== next) node.nodeValue = next;
+    rec.applied = next;
+  }
+
+  var ATTRS = ['placeholder', 'title', 'aria-label'];
+  function applyAttrs(el) {
+    if (!el.getAttribute) return;
+    if (el.id === 'i18nToggleBtn') return;
+    // Preserve implicit option values before translating visible text,
+    // so stored data keeps the original (Chinese) value in English mode.
+    if (el.tagName === 'OPTION' && !el.hasAttribute('value')) {
+      el.setAttribute('value', el.textContent);
+    }
+    var rec = attrOrig.get(el) || {};
+    ATTRS.forEach(function (a) {
+      var cur = el.getAttribute(a);
+      if (cur === null) return;
+      var r = rec[a];
+      if (!r || (cur !== r.applied && cur !== r.orig)) r = { orig: cur, applied: cur };
+      var next = lang === 'en' ? translate(r.orig) : r.orig;
+      if (cur !== next) el.setAttribute(a, next);
+      r.applied = next;
+      rec[a] = r;
+    });
+    // Button-like inputs: value is the visible label.
+    if (el.tagName === 'INPUT' && /^(button|submit|reset)$/.test(el.type || '')) {
+      var r2 = rec.__value;
+      if (!r2 || (el.value !== r2.applied && el.value !== r2.orig)) r2 = { orig: el.value, applied: el.value };
+      var n2 = lang === 'en' ? translate(r2.orig) : r2.orig;
+      if (el.value !== n2) el.value = n2;
+      r2.applied = n2;
+      rec.__value = r2;
+    }
+    attrOrig.set(el, rec);
+  }
+
+  function applyAll(root) {
+    if (!document.body) return;
+    applying = true;
+    try {
+      var scope = root && root.nodeType === 1 ? root : document.body;
+      if (scope === document.body || scope.tagName) applyAttrs(scope);
+      scope.querySelectorAll('*').forEach(applyAttrs);
+      var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(applyTextNode);
+      document.title = lang === 'en' ? translate(titleOrig) : titleOrig;
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    } finally { applying = false; }
+  }
+
+  function translateChart(chart) {
+    try {
+      var data = chart.config && chart.config.data;
+      if (!data) return;
+      if (!chart.$i18nOrig) {
+        chart.$i18nOrig = JSON.stringify({
+          labels: data.labels || null,
+          ds: (data.datasets || []).map(function (d) { return d.label || null; })
+        });
+      }
+      var orig = JSON.parse(chart.$i18nOrig);
+      if (orig.labels) data.labels = orig.labels.map(function (l) {
+        return lang === 'en' && typeof l === 'string' ? translate(l) : l;
+      });
+      (data.datasets || []).forEach(function (d, i) {
+        if (orig.ds[i]) d.label = lang === 'en' ? translate(orig.ds[i]) : orig.ds[i];
+      });
+      chart.update('none');
+    } catch (e) { /* chart label translation is best-effort */ }
+  }
+  function applyCharts() {
+    if (window.Chart && Chart.instances) {
+      Object.keys(Chart.instances).forEach(function (k) { translateChart(Chart.instances[k]); });
+    }
+  }
+
+  var btn = null;
+  function renderBtn() {
+    if (!btn) return;
+    btn.textContent = lang === 'en' ? '繁體中文' : 'English';
+    btn.title = lang === 'en' ? '切換為繁體中文' : 'Switch to English';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  function ensureBtn() {
+    if (document.getElementById('i18nToggleBtn')) { btn = document.getElementById('i18nToggleBtn'); renderBtn(); return; }
+    if (!document.body) return;
+    btn = document.createElement('button');
+    btn.id = 'i18nToggleBtn';
+    btn.type = 'button';
+    btn.className = 'no-print';
+    btn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99999;' +
+      'padding:8px 16px;border-radius:999px;border:1px solid #075985;' +
+      'background:#075985;color:#fff;font-size:14px;cursor:pointer;' +
+      'box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    btn.addEventListener('click', function () { setLang(lang === 'en' ? 'zh' : 'en'); });
+    document.body.appendChild(btn);
+    renderBtn();
+  }
+
+  function setLang(next) {
+    lang = next === 'en' ? 'en' : 'zh';
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+    ensureBtn();
+    applyAll();
+    applyCharts();
+    renderBtn();
+    document.dispatchEvent(new CustomEvent('i18n:languagechange', { detail: { lang: lang } }));
+  }
+
+  // Translate alert/confirm messages (error/confirmation strings).
+  var origAlert = window.alert.bind(window);
+  var origConfirm = window.confirm.bind(window);
+  window.alert = function (msg) { return origAlert(lang === 'en' ? translate(String(msg)) : msg); };
+  window.confirm = function (msg) { return origConfirm(lang === 'en' ? translate(String(msg)) : msg); };
+
+  // Translate Excel export headers / sheet names when SheetJS is present.
+  if (window.XLSX && XLSX.utils && !XLSX.utils.__i18nWrapped) {
+    var origJsonToSheet = XLSX.utils.json_to_sheet;
+    XLSX.utils.json_to_sheet = function (rows, opts) {
+      if (lang === 'en' && Array.isArray(rows)) {
+        rows = rows.map(function (r) {
+          var o = {};
+          Object.keys(r).forEach(function (k) { o[translate(k)] = r[k]; });
+          return o;
+        });
+      }
+      return origJsonToSheet.call(this, rows, opts);
+    };
+    var origAppend = XLSX.utils.book_append_sheet;
+    XLSX.utils.book_append_sheet = function (wb, ws, name) {
+      return origAppend.call(this, wb, ws, lang === 'en' && name ? translate(name) : name);
+    };
+    XLSX.utils.__i18nWrapped = true;
+  }
+
+  var pending = false;
+  function schedule() {
+    if (pending || applying) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; ensureBtn(); applyAll(); applyCharts(); });
+  }
+  function start() {
+    ensureBtn();
+    applyAll();
+    applyCharts();
+    new MutationObserver(function (muts) {
+      if (applying) return;
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].type === 'childList' || muts[i].type === 'characterData' || muts[i].type === 'attributes') {
+          schedule(); return;
+        }
+      }
+    }).observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ATTRS
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  window.I18N = {
+    get lang() { return lang; },
+    setLang: setLang,
+    t: function (s) { return lang === 'en' ? translate(String(s)) : s; },
+    apply: applyAll
+  };
+})();
+
+</script>
 </body>
 </html>

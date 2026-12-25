@@ -1,10 +1,14 @@
 # 桃園市豪雨災害調查團平台
 
+[繁體中文](#繁體中文) | [English](#english)
+
+## 繁體中文
+
 創作者：HHHuang
 
 豪雨災害事件與災害點現地調查系統，Rust axum 單一服務，前端內嵌 binary，後端 JSON 持久化。
 
-## 功能
+### 功能
 
 - 工作儀表板：豪雨事件數、災害點數、受災人口、受損額度統計
 - 豪雨事件建立（名稱/日期/累積雨量/影響行政區/概要）
@@ -14,17 +18,18 @@
 - 六大調查分析柱（降雨特性、治水系統、氾濫實態、地形關係、功能影響、多源資料整合）＋綜合備註
 - JSON 匯出/匯入（覆蓋或合併）、列印調查報告、清除資料
 - 易淹水河川/區域參考、個資保護與品質檢核提醒
+- 繁體中文 / English 即時切換（右下角按鈕，偏好存於 localStorage；介面文字、選項、placeholder、結果與錯誤/確認訊息隨切換重繪，儲存的資料值不變；使用者輸入內容保留原文）
 
 > 本平台為輔助紀錄與整理工具，原因判定、對策與分析結論均屬調查團初步意見，須經主管機關專業人員現地會勘與正式審查後，始得作為官方結論。
 
-## 架構
+### 架構
 
 - Rust + axum + tokio，單一 binary，前端 `src/index.html` 以 `include_str!` 內嵌
 - 綁定 `127.0.0.1:8896`（可用環境變數 `BIND_ADDR` 覆寫）
 - 後端持久化：`GET/PUT/DELETE /api/state`，狀態存 `data/state.json`（`DATA_DIR` 可覆寫），原子寫入、單筆上限 10MB、結構驗證（須含 events/points 陣列）；瀏覽器 localStorage 同步備份與 fallback
 - `GET /api/health` 健康檢查
 
-## 建置與執行
+### 建置與執行
 
 ```bash
 cargo build --release
@@ -49,7 +54,7 @@ Restart=on-failure
 WantedBy=default.target
 ```
 
-## systemd socket activation（閒置自動停）
+### systemd socket activation（閒置自動停）
 
 systemd user unit 範本見 `systemd/taoyuan-rain-survey.service` 與
 `systemd/taoyuan-rain-survey.socket`。平時只有 socket 在監聽 `127.0.0.1:8896`，
@@ -71,17 +76,108 @@ curl http://127.0.0.1:8896/api/health          # 觸發喚醒
 - 若要改回常駐：先 `systemctl --user disable --now taoyuan-rain-survey.socket`，
   再 enable service，避免 socket 與服務同時 bind 同一 port。
 
-## 資料與隱私
+### 資料與隱私
 
 - 調查資料存於本機 `data/`（已 gitignore，不進 repo）；請定期匯出 JSON 備份
 - 填寫時請避免記錄非必要個人資料（姓名、電話、身分證字號、門牌），訪談內容請去識別化
 - 僅綁 localhost、無登入驗證；對外服務需自行加反向代理與驗證
 - 頁首機關標誌已移除；本 repo 不含機關標誌，MIT 授權不及於任何商標
 
-## 授權
+### 授權
 
 MIT License，Copyright (c) 2026 HHHuang
 
-## 記憶體分配器
+### 記憶體分配器
 
 全域分配器採 [mimalloc](https://github.com/microsoft/mimalloc)（feature `mimalloc`，預設啟用）；以 `cargo build --release --no-default-features` 可改回系統分配器。小型服務建議設定環境變數 `MIMALLOC_ARENA_EAGER_COMMIT=0` 降低閒置 RSS。
+
+## English
+
+Creator: HHHuang
+
+A system for heavy-rain disaster events and on-site disaster-point surveys: a single Rust axum service with the frontend embedded in the binary and backend JSON persistence.
+
+### Features
+
+- Work dashboard: counts of heavy-rain events and disaster points, affected population, estimated losses
+- Heavy-rain event creation (name/date/cumulative rainfall/affected districts/summary)
+- Disaster-point records (district, flooding area type, location, coordinates, related river, depth/area/drainage time, affected population/households/estimated losses, notes; filterable by event)
+- Disaster cause assessment (rainfall/drainage/river-terrain/human land-use multiple selection + explanation)
+- Recommended countermeasures (structural/non-structural multiple selection + specific recommendations)
+- Six survey analysis pillars (rainfall characteristics, flood-control system, inundation conditions, terrain relationship, functional impacts, multi-source data integration) + integrated notes
+- JSON export/import (overwrite or merge), print survey report, clear data
+- Flood-prone river/area reference, personal-data protection and quality-check reminders
+- Traditional Chinese / English instant toggle (button at bottom right; preference stored in localStorage; interface text, options, placeholders, results and error/confirmation messages redraw on switching, stored data values unchanged; user-entered content remains in the original language)
+
+> This platform is a record-keeping and organization aid. Cause assessments, countermeasures and analysis conclusions are the survey team's preliminary opinions and may serve as official conclusions only after on-site joint inspection and formal review by professionals of the competent authorities.
+
+### Architecture
+
+- Rust + axum + tokio, a single binary; the frontend `src/index.html` is embedded with `include_str!`
+- Binds `127.0.0.1:8896` (overridable with the `BIND_ADDR` environment variable)
+- Backend persistence: `GET/PUT/DELETE /api/state`; state stored in `data/state.json` (`DATA_DIR` overridable), atomic writes, 10MB single-record limit, structure validation (must contain events/points arrays); browser localStorage synchronous backup and fallback
+- `GET /api/health` health check
+
+### Build and run
+
+```bash
+cargo build --release
+./target/release/taoyuan-rain-survey
+# Open http://127.0.0.1:8896
+```
+
+Example systemd user service:
+
+```ini
+[Unit]
+Description=Taoyuan Rain Survey
+After=network.target
+
+[Service]
+WorkingDirectory=%h/projects/taoyuan-rain-survey
+ExecStart=%h/projects/taoyuan-rain-survey/target/release/taoyuan-rain-survey
+Environment=IDLE_TIMEOUT_SECS=600
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+```
+
+### systemd socket activation (idle auto-stop)
+
+systemd user unit templates are in `systemd/taoyuan-rain-survey.service` and
+`systemd/taoyuan-rain-survey.socket`. Normally only the socket listens on `127.0.0.1:8896`;
+the service starts on the first connection (systemd passes the listening socket
+as fd 3; the program detects `LISTEN_FDS` and takes over, with no extra
+dependencies); after `IDLE_TIMEOUT_SECS` seconds (service default 600) with no
+requests, the process exits with exit 0 to release resources (`Restart=on-failure`
+does not restart it), and the next connection wakes it via the socket (measured
+first wake-up about 15ms locally).
+
+```bash
+cp systemd/taoyuan-rain-survey.service systemd/taoyuan-rain-survey.socket ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user disable --now taoyuan-rain-survey.service   # do not enable the service itself
+systemctl --user enable --now taoyuan-rain-survey.socket
+curl http://127.0.0.1:8896/api/health          # trigger wake-up
+```
+
+- `IDLE_TIMEOUT_SECS=0` disables idle exit; when running the binary directly
+  (without `LISTEN_FDS`) it still binds `BIND_ADDR` itself (default `127.0.0.1:8896`), unchanged.
+- To return to always-on: first `systemctl --user disable --now taoyuan-rain-survey.socket`,
+  then enable the service, to avoid the socket and service binding the same port.
+
+### Data and privacy
+
+- Survey data is stored in local `data/` (gitignored, not in the repo); export JSON backups regularly
+- When filling in data, avoid recording unnecessary personal data (names, phone numbers, ID numbers, home addresses); de-identify interview content
+- Binds localhost only, no login authentication; add your own reverse proxy and authentication for external service
+- The header agency logo has been removed; this repo contains no agency logo, and the MIT license does not extend to any trademark
+
+### License
+
+MIT License, Copyright (c) 2026 HHHuang
+
+### Memory allocator
+
+The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (feature `mimalloc`, enabled by default); build with `cargo build --release --no-default-features` to return to the system allocator. For small services, setting the environment variable `MIMALLOC_ARENA_EAGER_COMMIT=0` is recommended to reduce idle RSS.
