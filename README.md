@@ -1,3 +1,19 @@
+# Taoyuan Rain Survey — Structured heavy-rain disaster investigation
+
+> **Pain point:** Post-storm surveys produce inconsistent reports. This platform structures disaster points, cause determination and countermeasures for Taoyuan survey teams.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taoyuan-rain-survey && cd taoyuan-rain-survey && cargo run --release → http://127.0.0.1:8896`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 桃園市豪雨災害調查團平台
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taoyuan-rain-survey)](https://github.com/thorughbred78ai-svg/taoyuan-rain-survey/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
