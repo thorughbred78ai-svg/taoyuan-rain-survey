@@ -235,3 +235,10 @@ before any write/delete operation.
 - 台灣水資源開放系列入口 / Taiwan Water Open Series portal: https://github.com/thorughbred78ai-svg/taiwan-water-open-series
 - 全部公開專案 / All public projects: https://github.com/thorughbred78ai-svg?tab=repositories
 - 創作者 / Creator: HHHuang（MIT License）
+
+---
+
+## Offline behaviour / 離線行為
+
+- 繁體中文：核心計算與內嵌資料皆在本機執行，不抓取上游即時資料，斷網可正常使用；結果僅依使用者輸入與內嵌參數，仍須專業覆核。
+- English: Core computation and embedded data run locally with no upstream realtime fetch, so it works offline; results depend only on user input and embedded parameters and still need professional review.
