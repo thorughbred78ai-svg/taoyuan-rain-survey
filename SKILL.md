@@ -1,9 +1,9 @@
 ---
 name: taoyuan-rain-survey
-description: 桃園市豪雨災害調查團平台（Rust axum 本機服務）。當使用者要建立豪雨事件、紀錄災害點、做災害原因判定/建議對策/六大調查分析、匯出匯入調查 JSON 或列印調查報告時使用。Taoyuan heavy-rain disaster survey platform; use for rain events, disaster-point records, cause/countermeasure analysis, and survey report export.
+description: 台灣豪雨災害調查團平台（Rust axum 本機服務）。當使用者要建立豪雨事件、紀錄災害點、做災害原因判定/建議對策/六大調查分析、匯出匯入調查 JSON 或列印調查報告時使用。Taiwan heavy-rain disaster survey platform; use for rain events, disaster-point records, cause/countermeasure analysis, and survey report export.
 ---
 
-# 桃園市豪雨災害調查團平台 / Taoyuan Heavy-Rain Disaster Survey Platform
+# 台灣豪雨災害調查團平台 / Taiwan Heavy-Rain Disaster Survey Platform
 
 創作者 / Creator: HHHuang · MIT License · 預設埠 / Default port: `8896`
 
@@ -74,7 +74,7 @@ curl -X DELETE http://127.0.0.1:8896/api/state
 
 ## English summary
 
-Local Rust/axum platform for Taoyuan heavy-rain disaster surveys (events,
+Local Rust/axum platform for Taiwan heavy-rain disaster surveys (events,
 disaster points, cause determination, countermeasures, six-pillar analysis,
 JSON import/export, printable reports) on `127.0.0.1:8896`. A v1.0.0 Linux
 x86_64 release binary is available, or build with `cargo run --release`.

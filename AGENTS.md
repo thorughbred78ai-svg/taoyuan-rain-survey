@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Project: Taoyuan Rain Survey — Structured heavy-rain disaster investigation (`taoyuan-rain-survey`), public MIT, creator HHHuang.
+Project: Taiwan Rain Survey — Structured heavy-rain disaster investigation (`taoyuan-rain-survey`), public MIT, creator HHHuang.
 
 ## For AI agents
 - Read README.md, ARCHITECTURE.md, SKILL.md (if present) before changing code.

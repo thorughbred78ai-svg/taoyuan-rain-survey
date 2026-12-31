@@ -4,6 +4,7 @@ All notable changes to taoyuan-rain-survey are documented here.
 Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
+- Renamed project display name to 台灣豪雨災害調查團平台 / Taiwan Heavy-Rain Disaster Survey Platform (page header/title included); repository and binary names unchanged. 2026-12-31.
 - hh-spec-v2 unified-spec migration (docs/CI/checker; no behaviour change).
 
 ## Unreleased

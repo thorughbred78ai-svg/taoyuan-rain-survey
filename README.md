@@ -1,6 +1,6 @@
-# Taoyuan Rain Survey — Structured heavy-rain disaster investigation
+# Taiwan Rain Survey — Structured heavy-rain disaster investigation
 
-> **Pain point:** Post-storm surveys produce inconsistent reports. This platform structures disaster points, cause determination and countermeasures for Taoyuan survey teams.
+> **Pain point:** Post-storm surveys produce inconsistent reports. This platform structures disaster points, cause determination and countermeasures for Taiwan survey teams.
 
 [English](#english) | [繁體中文](#zh-tw)
 
@@ -14,7 +14,7 @@
 
 <a id="zh-tw"></a>
 
-# 豪雨災害調查團平台
+# 台灣豪雨災害調查團平台
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taoyuan-rain-survey)](https://github.com/thorughbred78ai-svg/taoyuan-rain-survey/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
@@ -67,7 +67,7 @@ systemd user service 範例：
 
 ```ini
 [Unit]
-Description=Taoyuan Rain Survey
+Description=Taiwan Rain Survey
 After=network.target
 
 [Service]
@@ -160,7 +160,7 @@ Example systemd user service:
 
 ```ini
 [Unit]
-Description=Taoyuan Rain Survey
+Description=Taiwan Rain Survey
 After=network.target
 
 [Service]

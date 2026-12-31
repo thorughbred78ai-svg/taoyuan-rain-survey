@@ -1,4 +1,4 @@
-# Architecture — Taoyuan Rain Survey — Structured heavy-rain disaster investigation
+# Architecture — Taiwan Rain Survey — Structured heavy-rain disaster investigation
 
 ## Overview
 Public MIT service/tool (`taoyuan-rain-survey`), bilingual zh-TW/English, local-first.

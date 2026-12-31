@@ -25,7 +25,7 @@ STATE_PATH = Path(os.environ.get("TELEGRAM_STATE_PATH", "telegram_subscriptions.
 PUSH_INTERVAL_SECS = int(os.environ.get("TELEGRAM_PUSH_INTERVAL_SECS", "1800"))
 MAX_MESSAGE = 3900
 
-HELP = """桃園市豪雨災害調查團平台 / Taoyuan heavy-rain disaster survey platform
+HELP = """台灣豪雨災害調查團平台 / Taiwan heavy-rain disaster survey platform
 /status、/summary [關鍵字] - 事件與災害點計數
 /events - 豪雨事件清單（名稱／日期）
 /subscribe [關鍵字] - 訂閱新事件／災害點推播
@@ -98,7 +98,7 @@ def snapshot(keyword: str = "") -> dict[str, Any]:
     if keyword:
         events = [e for e in events if keyword in json.dumps(e, ensure_ascii=False)]
         points = [p for p in points if keyword in json.dumps(p, ensure_ascii=False)]
-    lines = ["🌧️ 桃園市豪雨災害調查團平台",
+    lines = ["🌧️ 台灣豪雨災害調查團平台",
              f"服務：{health.get('service', 'taoyuan-rain-survey')}（{health.get('status', '?')}）",
              f"豪雨事件：{len(events)} 件｜災害點：{len(points)} 處"
              + (f"（關鍵字：{keyword}）" if keyword else "")]
@@ -158,7 +158,7 @@ def new_push_messages(state: dict[str, Any]) -> list[tuple[str, str]]:
         fresh = [i for i in snap["ids"] if i not in seen]
         if fresh:
             messages.append((chat_id, clip(
-                f"🔔 桃園市豪雨災害調查團平台 有新資料／狀態變更（{keyword or '全部'}，新增 {len(fresh)} 項）\n\n"
+                f"🔔 台灣豪雨災害調查團平台 有新資料／狀態變更（{keyword or '全部'}，新增 {len(fresh)} 項）\n\n"
                 + snap["summary"])))
         sub["seen_ids"] = snap["ids"]
         changed = True

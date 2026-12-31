@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for contributing to Taoyuan Rain Survey — Structured heavy-rain disaster investigation (MIT, HHHuang).
+Thanks for contributing to Taiwan Rain Survey — Structured heavy-rain disaster investigation (MIT, HHHuang).
 
 - Read AGENTS.md and ARCHITECTURE.md first.
 - Bilingual zh-TW/English for user-facing text.
