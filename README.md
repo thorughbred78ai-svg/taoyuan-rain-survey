@@ -19,7 +19,7 @@
 
 # 台灣豪雨災害調查團平台
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taoyuan-rain-survey)](https://github.com/thorughbred78ai-svg/taoyuan-rain-survey/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taoyuan-rain-survey)](https://github.com/thorughbred78ai-svg/taoyuan-rain-survey/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
 ![主畫面截圖 Screenshot](docs/screenshot.png)
 
@@ -110,7 +110,7 @@ curl http://127.0.0.1:8896/api/health          # 觸發喚醒
 - 調查資料存於本機 `data/`（已 gitignore，不進 repo）；請定期匯出 JSON 備份
 - 填寫時請避免記錄非必要個人資料（姓名、電話、身分證字號、門牌），訪談內容請去識別化
 - 僅綁 localhost、無登入驗證；對外服務需自行加反向代理與驗證
-- 頁首機關標誌已移除；本 repo 不含機關標誌，MIT 授權不及於任何商標
+- 頁首機關標誌已移除；本 repo 不含機關標誌，MIT OR Apache-2.0 雙授權不及於任何商標
 
 ### 授權
 
@@ -266,3 +266,6 @@ before any write/delete operation.
   Offline: local service starts offline; CDN/tiles/upstream data need connectivity.
 - 截圖：docs/screenshot.png 存在，但為改版前擷取、本批未重拍，日夜主題外觀以實機為準（缺口如實）。
 - 授權/作者：MIT · HHHuang。無密鑰、無個資；金鑰一律由使用者本機填入。
+
+
+Dual-licensed under MIT OR Apache-2.0; see `LICENSE` and `LICENSE-APACHE`. 本專案採 MIT OR Apache-2.0 雙授權。
