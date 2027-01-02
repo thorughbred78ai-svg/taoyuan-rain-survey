@@ -1,5 +1,8 @@
 # Taiwan Rain Survey — Structured heavy-rain disaster investigation
 
+> **Maintenance status: frozen / 維護狀態：凍結。** No new features; security/dependency fixes only. For active development see [taoyuan-impact](https://github.com/thorughbred78ai-svg/taoyuan-impact) (Taiwan disaster impact assessment). 本專案已凍結新功能，僅修安全與依賴問題；現役開發請見 [taoyuan-impact](https://github.com/thorughbred78ai-svg/taoyuan-impact)。
+
+
 > **Pain point:** Post-storm surveys produce inconsistent reports. This platform structures disaster points, cause determination and countermeasures for Taiwan survey teams.
 
 [English](#english) | [繁體中文](#zh-tw)
